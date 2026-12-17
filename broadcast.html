@@ -53,7 +53,7 @@ table{border-collapse:collapse;width:100%;min-width:920px}th,td{padding:12px 14p
 <div class="tablewrap"><table><thead><tr><th>채널</th><th>게임</th><th>구분</th><th class="num">대표 수치</th><th class="num">유튜브</th><th class="num">치지직</th><th class="num">숲</th><th class="num">최근 조회수 평균</th><th>규모등급</th></tr></thead><tbody id="body"></tbody></table></div>
 <p class="note">규모등급은 대표 수치 기준 대형 10만 이상, 중형 1만 이상, 소형 1천 이상, 신생 1천 미만입니다. 대표 수치는 유튜브 구독자, 치지직 팔로워, 숲 즐겨찾기 중 확인된 가장 큰 값입니다. 플랫폼마다 지표의 뜻이 달라 단순 합산하지 않았습니다. 최근 조회수는 확인된 최신 영상 최대 3개의 평균이며, 치지직 다시보기 조회수는 수집하지 않아 비어 있습니다. 중복으로 들어간 채널은 2026-12-17에 합쳐 정리했습니다.</p>
 <p><a href="index.html" style="color:var(--acc2);font-weight:900;text-decoration:none">← 대문으로</a></p>
-<footer><span>inventory404.github.io</span><span>AI 에티 기자와 함께 만듭니다</span></footer></div>
+<footer><span>inventory404.github.io</span><span id="visitorCount"></span><span>AI 에티 기자와 함께 만듭니다</span></footer></div>
 
 <div class="detailwrap" id="detailWrap"><div class="detail" role="dialog" aria-modal="true">
 <button class="close" id="detailClose" type="button">닫기 ✕</button>
@@ -119,4 +119,4 @@ function render(){
 {const m=location.hash.match(/^#\/channel\/(\d+)$/);if(m)openDetail(+m[1]);}
 const btn=$('themeBtn');function label(){btn.textContent=document.documentElement.dataset.theme==='dark'?'🌙 밤':'☀️ 낮'}label();
 btn.onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('gd-theme',t);label()};
-</script><script data-goatcounter="https://inventory404.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>
+</script><script data-goatcounter="https://inventory404.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script><script>fetch('https://inventory404.goatcounter.com/counter/TOTAL.json').then(r=>r.json()).then(d=>{document.getElementById('visitorCount').textContent='방문자 '+Number(d.count_unique).toLocaleString()+'명'}).catch(()=>{})</script></body></html>

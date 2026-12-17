@@ -75,7 +75,7 @@ footer{margin-top:36px;color:var(--mut);font-size:13px;display:flex;justify-cont
 
   <footer>
     <span>inventory404.github.io</span>
-    <span>AI 에티 기자와 함께 만듭니다</span>
+    <span id="visitorCount"></span><span>AI 에티 기자와 함께 만듭니다</span>
   </footer>
 </div>
 <script>
@@ -89,5 +89,5 @@ btn.addEventListener('click',function(){
 });
 label();
 </script>
-<script data-goatcounter="https://inventory404.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body>
+<script data-goatcounter="https://inventory404.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script><script>fetch('https://inventory404.goatcounter.com/counter/TOTAL.json').then(r=>r.json()).then(d=>{document.getElementById('visitorCount').textContent='방문자 '+Number(d.count_unique).toLocaleString()+'명'}).catch(()=>{})</script></body>
 </html>
