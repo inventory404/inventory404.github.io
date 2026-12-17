@@ -19,7 +19,7 @@ table{border-collapse:collapse;width:100%;min-width:920px}th,td{padding:12px 14p
 .namebtn{background:none;border:0;padding:0;color:var(--ink);font-weight:900;cursor:pointer;text-align:left}
 .namebtn:hover{color:var(--acc2);text-decoration:underline}
 .icons{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
-.picon{display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 7px;border-radius:999px;text-decoration:none;font-size:11px;font-weight:800;color:#fff;white-space:nowrap}
+.picon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:6px;text-decoration:none;font-size:10px;font-weight:900;color:#fff;white-space:nowrap;line-height:1}
 .picon:hover{transform:translateY(-1px)}
 .picon.yt{background:#e62117}.picon.cz{background:#00c471;color:#06281a}.picon.so{background:#1b64f2}.picon.tw{background:#9146ff}.picon.off{background:transparent;color:var(--mut);border:1px solid var(--line);opacity:.55;font-weight:600}
 .detailwrap{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:28px 14px}
@@ -72,7 +72,7 @@ $('verified').textContent=DATA.filter(x=>x.repN!=null).length.toLocaleString('ko
 const games=[...new Set(DATA.map(x=>x.game))].sort((a,b)=>a.localeCompare(b,'ko'));$('games').textContent=games.length;
 games.forEach(g=>{let o=document.createElement('option');o.textContent=g;$('game').append(o)});
 
-const ICON={'유튜브':['yt','유튜브','유튜브'],'치지직':['cz','치지직','치지직'],'숲':['so','숲','숲'],'트위치':['tw','트위치','트위치']};
+const ICON={'유튜브':['yt','▶','유튜브'],'치지직':['cz','치','치지직'],'숲':['so','숲','숲'],'트위치':['tw','트','트위치']};
 const PLATS=['유튜브','치지직','숲','트위치'];
 function iconHtml(item){
  const [cls,label,title]=ICON[item.p]||['','?',''];
@@ -81,7 +81,7 @@ function iconHtml(item){
 function mainIcons(x){
  return PLATS.map(p=>{
   const u=(x.urls||[]).find(v=>v.p===p&&v.main);
-  return u?iconHtml(u):`<span class="picon off" title="${p} 채널 없음">${p}</span>`;
+  return u?iconHtml(u):`<span class="picon off" title="${p} 채널 없음">${ICON[p][1]}</span>`;
  }).join('');
 }
 function openDetail(i){
