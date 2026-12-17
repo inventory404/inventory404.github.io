@@ -106,7 +106,8 @@ function hexSvg(x){
  const pt=(i,v)=>{const a=Math.PI/180*(-90+i*36);return [cx+R*v/100*Math.cos(a),cy+R*v/100*Math.sin(a)];};
  let g='';
  [25,50,75,100].forEach(v=>{g+='<polygon points="'+axes.map((_,i)=>pt(i,v).join(',')).join(' ')+'" fill="none" stroke="var(--line)"/>';});
- axes.forEach((a,i)=>{const [lx,ly]=pt(i,122);const v=x.hex.scores[a]||0;const on=v>0;g+='<line x1="'+cx+'" y1="'+cy+'" x2="'+pt(i,100)[0]+'" y2="'+pt(i,100)[1]+'" stroke="var(--line)" opacity="'+(on?1:.35)+'"/><text x="'+lx+'" y="'+ly+'" text-anchor="middle" font-size="12" font-weight="'+(on?800:400)+'" fill="'+(on?'var(--ink)':'var(--mut)')+'" opacity="'+(on?1:.55)+'">'+a+' '+v+'</text>';});
+ const maxV=Math.max(...axes.map(a=>x.hex.scores[a]||0));
+ axes.forEach((a,i)=>{const [lx,ly]=pt(i,122);const v=x.hex.scores[a]||0;const on=v>0;const top=v===maxV&&v>0;g+='<line x1="'+cx+'" y1="'+cy+'" x2="'+pt(i,100)[0]+'" y2="'+pt(i,100)[1]+'" stroke="var(--line)" opacity="'+(on?1:.35)+'"/><text x="'+lx+'" y="'+ly+'" text-anchor="middle" font-size="'+(top?13:12)+'" font-weight="'+(on?800:400)+'" fill="'+(top?'#f59e0b':on?'var(--ink)':'var(--mut)')+'" opacity="'+(on?1:.55)+'">'+a+' '+v+'</text>';});
  const poly=axes.map((a,i)=>pt(i,Math.max(4,x.hex.scores[a]||0)).join(',')).join(' ');
  return '<div style="text-align:center"><svg viewBox="0 0 340 300" style="max-width:380px;width:100%">'+g+'<polygon points="'+poly+'" fill="rgba(255,255,255,.18)" stroke="var(--ink)" stroke-width="2"/></svg><div class="small">10축 스탯 (시험본) · 유튜브 최근 영상 '+x.hex.n+'개 제목 기준 · 열 축 합계 100 비중 · 평균 길이 '+x.hex.avgDurMin+'분 · 총 영상 '+(x.hex.videoCount?Number(x.hex.videoCount).toLocaleString():'미확인')+'개</div></div>';
 }
