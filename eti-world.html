@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>에티 월드 404 — Inventory404</title>
-<meta name="description" content="Inventory404의 실시간 멀티플레이 광장 와꾸. 넓은 맵을 돌아다니며 다른 플레이어(지금은 봇)들과 마주칩니다.">
+<meta name="description" content="Inventory404의 실시간 멀티플레이 광장 와꾸. 넓은 맵을 돌아다니며 접속한 다른 사람들과 마주칩니다.">
 <script>(function(){var t=localStorage.getItem('gd-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;})();</script>
 <style>
 html{scrollbar-gutter:stable}
@@ -51,7 +51,7 @@ footer{margin-top:36px;color:var(--mut);font-size:13px;display:flex;justify-cont
   <section class="head">
     <div class="kicker">🌍 실시간 멀티 광장 · 와꾸</div>
     <h1>에티 월드 404</h1>
-    <p class="sub">넓은 광장을 돌아다니며 다른 사람들과 마주치는 80억분의1 스타일 와꾸예요. 지금은 봇들이 먼저 돌아다니고, 서버를 붙이면 진짜 사람들이 같은 맵에 들어옵니다.</p>
+    <p class="sub">넓은 광장을 돌아다니며 다른 사람들과 마주치는 80억분의1 스타일 와꾸예요. 같은 시간에 접속한 사람들은 진짜로 같은 맵에서 만나고, 봇들도 같이 돌아다녀요.</p>
   </section>
 
   <div class="stage" id="stage">
@@ -64,7 +64,7 @@ footer{margin-top:36px;color:var(--mut);font-size:13px;display:flex;justify-cont
       </div>
       <div class="card">
         <b id="count">광장 인원 —</b>
-        <div class="mut"><span id="statusDot"></span><span id="status">봇 모드 · 서버 연결 대기</span></div>
+        <div class="mut"><span id="statusDot"></span><span id="status">실시간 연결 중…</span></div>
         <div class="mut" id="pos">좌표 0, 0</div>
       </div>
     </div>
@@ -93,14 +93,20 @@ btn.addEventListener('click',function(){
 });
 label();
 </script>
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script>
 (function(){
 'use strict';
-// ===== 멀티플레이 연결 자리 =====
-// 서버를 배포한 뒤에는 아래 WS_URL에 'wss://...' 주소를 넣거나,
-// 주소 뒤에 ?ws=wss://... 를 붙여 접속하면 진짜 멀티가 됩니다.
-// 비어 있으면 봇 모드로 혼자서도 광장이 북적입니다.
-var WS_URL=new URLSearchParams(location.search).get('ws')||'';
+// ===== 멀티플레이 연결 =====
+// 기본은 가입·배포 없이 쓰는 공개 MQTT 브로커(시험용)로 접속한 사람끼리
+// 위치를 주고받습니다. 닉네임과 좌표만 오가고, 끊기면 봇 모드로 돌아갑니다.
+// 전용 서버를 배포하면 주소 뒤에 ?ws=wss://... 를 붙여 그쪽으로 바꿀 수 있고,
+// ?bots=1 을 붙이면 실시간 연결 없이 봇만 돌아다닙니다.
+var PARAMS=new URLSearchParams(location.search);
+var WS_URL=PARAMS.get('ws')||'';
+var BOTS_ONLY=PARAMS.get('bots')==='1';
+var MQTT_URL='wss://broker.emqx.io:8084/mqtt';
+var MQTT_TOPIC='inventory404/eti-world-404/presence/v1';
 
 var stage=document.getElementById('stage'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 var countEl=document.getElementById('count'),statusEl=document.getElementById('status'),
@@ -112,8 +118,8 @@ function resize(){DPR=Math.min(devicePixelRatio||1,2);W=stage.clientWidth;H=stag
 addEventListener('resize',resize);resize();
 
 var WORLD={w:4200,h:4200};
-var me={id:'me',name:'에티',x:WORLD.w/2,y:WORLD.h/2,vx:0,vy:0,dir:1,color:'#ffffff',scarf:'#f472b6',me:true};
-nameInput.addEventListener('input',function(){me.name=nameInput.value.trim()||'에티';sendJoin();});
+var me={id:'p'+Math.random().toString(16).slice(2,12),name:'에티',x:WORLD.w/2,y:WORLD.h/2,vx:0,vy:0,dir:1,color:'#ffffff',scarf:'#f472b6',me:true};
+nameInput.addEventListener('input',function(){me.name=nameInput.value.trim().slice(0,12)||'에티';sendJoin();});
 
 // ---- 맵 장식 (고정 시드) ----
 var seed=404;function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}
@@ -157,30 +163,79 @@ function joyEnd(e){if(e.pointerId!==joyId)return;joyId=null;joyVec.x=joyVec.y=0;
   knob.style.transform='translate(-50%,-50%)';}
 joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
 
-// ---- WebSocket (서버 붙으면 자동 연결) ----
-var ws=null,wsOpen=false,lastSend=0;
+// ---- 실시간 연결 (공개 MQTT 기본 · 전용 서버 ?ws= · 봇만 ?bots=1) ----
+var ws=null,wsOpen=false,mqttClient=null,mqttOpen=false,lastSend=0,lastSentX=-9999,lastSentY=-9999;
 function setStatus(text,on){statusEl.textContent=text;dotEl.className=on?'on':'';dotEl.id='statusDot';}
-function sendJoin(){if(wsOpen)ws.send(JSON.stringify({type:'join',name:me.name,color:me.color,scarf:me.scarf}));}
-function connect(){
-  if(!WS_URL)return;
+function presencePayload(){
+  return JSON.stringify({id:me.id,name:me.name,x:Math.round(me.x),y:Math.round(me.y),
+    dir:me.dir,color:me.color,scarf:me.scarf});
+}
+function sendJoin(){
+  if(wsOpen)ws.send(JSON.stringify({type:'join',name:me.name,color:me.color,scarf:me.scarf}));
+  if(mqttOpen)mqttClient.publish(MQTT_TOPIC,presencePayload(),{qos:0});
+}
+function cleanColor(v,fallback){return /^#[0-9a-f]{6}$/i.test(v||'')?v:fallback;}
+function upsertRemote(p){
+  if(!p||typeof p.id!=='string'||p.id===me.id||p.id.length>32)return;
+  if(p.left){delete remotes[p.id];return;}
+  var x=Number(p.x),y=Number(p.y);
+  if(!isFinite(x)||!isFinite(y))return;
+  if(!remotes[p.id]){
+    if(Object.keys(remotes).length>=200)return; // 장난 패킷으로 화면이 터지지 않게
+    remotes[p.id]={id:p.id,x:x,y:y,tx:x,ty:y,phase:Math.random()*6};
+  }
+  var r=remotes[p.id];
+  r.name=String(p.name||'손님').slice(0,12);
+  r.color=cleanColor(p.color,'#ffffff');
+  r.scarf=cleanColor(p.scarf,'#f472b6');
+  r.tx=clamp(x,40,WORLD.w-40);r.ty=clamp(y,40,WORLD.h-40);
+  r.dir=p.dir<0?-1:1;r.seenAt=performance.now();
+}
+function connectWs(){
   try{ws=new WebSocket(WS_URL);}catch(e){setStatus('서버 주소 오류 · 봇 모드',false);return;}
   setStatus('서버 연결 중…',false);
   ws.onopen=function(){wsOpen=true;setStatus('실시간 연결됨',true);sendJoin();};
   ws.onclose=function(){wsOpen=false;remotes={};setStatus('연결 끊김 · 봇 모드 (재연결 시도 중)',false);
-    setTimeout(connect,4000);};
+    setTimeout(connectWs,4000);};
   ws.onerror=function(){try{ws.close();}catch(e){}};
   ws.onmessage=function(ev){
     var m;try{m=JSON.parse(ev.data);}catch(e){return;}
     if(m.type==='state'&&Array.isArray(m.players)){
       var seen={};
-      m.players.forEach(function(p){if(p.id===m.you)return;seen[p.id]=1;
-        if(!remotes[p.id])remotes[p.id]={id:p.id,x:p.x,y:p.y,tx:p.x,ty:p.y,phase:Math.random()*6};
-        var r=remotes[p.id];r.name=p.name;r.color=p.color;r.scarf=p.scarf;r.tx=p.x;r.ty=p.y;r.dir=p.dir||1;});
+      m.players.forEach(function(p){if(p.id===m.you)return;seen[p.id]=1;upsertRemote(p);});
       Object.keys(remotes).forEach(function(id){if(!seen[id])delete remotes[id];});
     }
   };
 }
-connect();
+function connectMqtt(){
+  if(typeof mqtt==='undefined'){setStatus('실시간 연결 실패 · 봇 모드',false);return;}
+  setStatus('실시간 연결 중…',false);
+  mqttClient=mqtt.connect(MQTT_URL,{
+    clientId:'eti404-'+me.id+'-'+Math.random().toString(16).slice(2,8),
+    clean:true,connectTimeout:8000,reconnectPeriod:4000,
+    will:{topic:MQTT_TOPIC,payload:JSON.stringify({id:me.id,left:true}),qos:0,retain:false}
+  });
+  mqttClient.on('connect',function(){
+    mqttOpen=true;setStatus('실시간 연결됨 · 진짜 사람도 들어와요',true);
+    mqttClient.subscribe(MQTT_TOPIC,{qos:0});
+    sendJoin();
+  });
+  mqttClient.on('message',function(topic,payload){
+    var m;try{m=JSON.parse(payload.toString());}catch(e){return;}
+    upsertRemote(m);
+  });
+  mqttClient.on('close',function(){
+    if(mqttOpen)setStatus('연결 끊김 · 봇 모드 (재연결 시도 중)',false);
+    mqttOpen=false;remotes={};
+  });
+  mqttClient.on('error',function(){});
+  addEventListener('beforeunload',function(){
+    if(mqttOpen)mqttClient.publish(MQTT_TOPIC,JSON.stringify({id:me.id,left:true}),{qos:0});
+  });
+}
+if(BOTS_ONLY)setStatus('봇 모드',false);
+else if(WS_URL)connectWs();
+else connectMqtt();
 
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function drawPerson(p,camX,camY,now){
@@ -267,9 +322,16 @@ function frame(now){
   Object.keys(remotes).forEach(function(id){var r=remotes[id];
     r.x+=(r.tx-r.x)*Math.min(1,dt*10);r.y+=(r.ty-r.y)*Math.min(1,dt*10);
     r.moving=Math.hypot(r.tx-r.x,r.ty-r.y)>3;});
-  // 내 위치 전송 (10Hz)
-  if(wsOpen&&now-lastSend>100){lastSend=now;
-    ws.send(JSON.stringify({type:'move',x:Math.round(me.x),y:Math.round(me.y),dir:me.dir}));}
+  // 내 위치 전송 (움직이면 4Hz, 가만히 있으면 1초에 한 번 생존 신호)
+  if((wsOpen||mqttOpen)&&now-lastSend>250&&
+     (Math.hypot(me.x-lastSentX,me.y-lastSentY)>2||now-lastSend>1000)){
+    lastSend=now;lastSentX=me.x;lastSentY=me.y;
+    if(wsOpen)ws.send(JSON.stringify({type:'move',x:Math.round(me.x),y:Math.round(me.y),dir:me.dir}));
+    if(mqttOpen)mqttClient.publish(MQTT_TOPIC,presencePayload(),{qos:0});
+  }
+  // 3초 넘게 소식 없는 사람은 나간 것으로 정리
+  Object.keys(remotes).forEach(function(id){
+    if(remotes[id].seenAt&&now-remotes[id].seenAt>3000)delete remotes[id];});
   // 카메라
   camX+=(clamp(me.x-W/2,0,Math.max(0,WORLD.w-W))-camX)*Math.min(1,dt*6);
   camY+=(clamp(me.y-H/2,0,Math.max(0,WORLD.h-H))-camY)*Math.min(1,dt*6);
@@ -354,7 +416,7 @@ function frame(now){
   posEl.textContent='좌표 '+Math.round(me.x)+', '+Math.round(me.y);
 }
 requestAnimationFrame(frame);
-setTimeout(function(){msgEl.textContent='봇들이 돌아다니는 중이에요. 서버 붙이면 진짜 사람도 들어와요 ㅎㅋ';},5000);
+setTimeout(function(){msgEl.textContent='친구랑 같은 시간에 들어오면 진짜로 만나요. 봇들도 같이 돌아다녀요 ㅎㅋ';},5000);
 })();
 </script>
 <script data-goatcounter="https://inventory404.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
