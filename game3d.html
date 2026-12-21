@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>에티 시티 404 — Inventory404</title>
+<meta name="description" content="Inventory404의 3D 도시 운전 시험본. 에티 차를 몰아 보라색 404 코인 20개를 모읍니다.">
+<script>(function(){var t=localStorage.getItem('gd-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;})();</script>
+<style>
+html{scrollbar-gutter:stable}
+:root{--bg:#f3efe4;--panel:#fbf8f0;--ink:#26221a;--mut:#756c5c;--line:#e0d7c3;--acc:#6d28d9;--acc2:#7c3aed}
+[data-theme=dark]{--bg:#0b141b;--panel:#12202b;--ink:#e8f1f6;--mut:#93a9b8;--line:#24404f;--acc:#a78bfa;--acc2:#c4b5fd}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 48px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:900;letter-spacing:.02em}
+.brand a{color:inherit;text-decoration:none}
+#themeBtn{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-weight:800;cursor:pointer;line-height:1.25;font-size:16px}
+.head{margin:30px 0 14px}
+.kicker{color:var(--acc);font-weight:900;font-size:13px;letter-spacing:.08em}
+h1{font-size:40px;line-height:1.1;margin:6px 0 6px}
+.sub{color:var(--mut);margin:0;line-height:1.6}
+.stage{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#87b7d9;box-shadow:0 14px 36px rgba(38,34,26,.10);height:min(68vh,640px);min-height:430px}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:absolute;inset:0 0 auto 0;display:flex;justify-content:space-between;gap:10px;padding:14px 16px;pointer-events:none;z-index:2;flex-wrap:wrap}
+.card{background:rgba(10,20,28,.72);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 14px;backdrop-filter:blur(6px);color:#e8f1f6}
+.card b{font-size:22px}
+.mut{opacity:.75;font-size:13px}
+#msg{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:2;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+#touch{position:absolute;right:14px;bottom:70px;display:none;gap:8px;z-index:3}
+#touch button{width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.5);color:#fff;font-size:22px;touch-action:none}
+@media(pointer:coarse){#touch{display:flex}}
+@media(max-width:680px){.wrap{padding:20px 12px 40px}h1{font-size:32px}.stage{height:66vh;min-height:420px}.card b{font-size:17px}.card{padding:8px 10px}#hud{padding:10px}.mut{font-size:12px}#touch{bottom:64px}#touch button{width:52px;height:52px}}
+.hint{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mut);font-size:14px;line-height:1.7;margin-top:14px}
+.hint b{color:var(--ink)}
+.hint a{color:var(--acc2);font-weight:900;text-decoration:none}
+footer{margin-top:36px;color:var(--mut);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><a href="index.html">Inventory404</a></div>
+    <button id="themeBtn" type="button"></button>
+  </div>
+
+  <section class="head">
+    <div class="kicker">🎮 3D 미니게임 · 시험본</div>
+    <h1>에티 시티 404</h1>
+    <p class="sub">작은 3D 도시에서 분홍 목도리 에티 차를 몰아, 보라색 404 코인 20개를 모아보세요.</p>
+  </section>
+
+  <div class="stage" id="stage">
+    <div id="hud">
+      <div class="card"><b>🚗 에티 시티 404</b><div class="mut">WASD·방향키 운전 · Space 브레이크 · C 카메라</div></div>
+      <div class="card"><b id="score">404 코인 0/20</b><div class="mut" id="time">0.0초</div></div>
+    </div>
+    <div id="msg" class="card">도시를 돌며 보라색 404 코인을 모아보세요 ㅎㅋ</div>
+    <div id="touch"><button data-k="left" aria-label="왼쪽">◀</button><button data-k="up" aria-label="가속">▲</button><button data-k="down" aria-label="후진">▼</button><button data-k="right" aria-label="오른쪽">▶</button></div>
+  </div>
+
+  <div class="hint">
+    <span><b>조작</b> WASD·방향키 운전 · Space 브레이크 · C 카메라 전환 · 모바일은 터치 버튼</span>
+    <a href="game.html">에티 서바이버 404 하러 가기 →</a>
+  </div>
+
+  <footer>
+    <span>inventory404.github.io</span>
+    <span>AI 에티 기자와 함께 만듭니다</span>
+  </footer>
+</div>
+<script>
+var btn=document.getElementById('themeBtn');
+function label(){btn.textContent=document.documentElement.dataset.theme==='dark'?'🌙 밤':'☀️ 낮';}
+btn.addEventListener('click',function(){
+  var next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=next;
+  localStorage.setItem('gd-theme',next);
+  label();
+});
+label();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+var stage=document.getElementById('stage');
+function stageSize(){return{w:stage.clientWidth,h:stage.clientHeight};}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x87b7d9);scene.fog=new THREE.Fog(0x87b7d9,80,240);
+const camera=new THREE.PerspectiveCamera(62,stageSize().w/stageSize().h,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(stageSize().w,stageSize().h);renderer.shadowMap.enabled=true;stage.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x445566,.95));
+const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(60,90,40);sun.castShadow=true;scene.add(sun);
+// ground + roads (grid city)
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshLambertMaterial({color:0x7fae6a}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const roadMat=new THREE.MeshLambertMaterial({color:0x333a42}),lineMat=new THREE.MeshBasicMaterial({color:0xffffff});
+for(let i=-4;i<=4;i++){const p=i*28;
+  const r1=new THREE.Mesh(new THREE.PlaneGeometry(260,10),roadMat);r1.rotation.x=-Math.PI/2;r1.position.set(0,.02,p);scene.add(r1);
+  const r2=new THREE.Mesh(new THREE.PlaneGeometry(10,260),roadMat);r2.rotation.x=-Math.PI/2;r2.position.set(p,.03,0);scene.add(r2);
+  for(let j=-120;j<130;j+=10){const d=new THREE.Mesh(new THREE.PlaneGeometry(4,.35),lineMat);d.rotation.x=-Math.PI/2;d.position.set(j,.05,p);scene.add(d);
+    const d2=new THREE.Mesh(new THREE.PlaneGeometry(.35,4),lineMat);d2.rotation.x=-Math.PI/2;d2.position.set(p,.05,j);scene.add(d2);}
+}
+// buildings, avoiding roads
+const colors=[0xf2d5a0,0xd9e6f2,0xf2b8c6,0xcdeac0,0xe6d7f2,0xffffff];const colliders=[];
+let seed=404;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+for(let x=-3;x<4;x++)for(let z=-3;z<4;z++)for(let n=0;n<3;n++){
+  const bx=x*28+(rnd()*14-7)+(n-1)*6,bz=z*28+(rnd()*14-7),w=5+rnd()*4,d=5+rnd()*4,h=8+rnd()*26;
+  if(Math.abs(bx%28)<8||Math.abs(bz%28)<8)continue;
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:colors[Math.floor(rnd()*colors.length)]}));
+  b.position.set(bx,h/2,bz);b.castShadow=true;b.receiveShadow=true;scene.add(b);colliders.push({x:bx,z:bz,r:Math.max(w,d)/2+.8});
+}
+// car (Eti pink scarf stripe)
+const car=new THREE.Group();
+const body=new THREE.Mesh(new THREE.BoxGeometry(2.2,.65,4.2),new THREE.MeshLambertMaterial({color:0xffffff}));body.position.y=.65;body.castShadow=true;car.add(body);
+const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.9,.7,2),new THREE.MeshLambertMaterial({color:0x6d28d9}));cabin.position.set(0,1.25,-.2);cabin.castShadow=true;car.add(cabin);
+const scarf=new THREE.Mesh(new THREE.BoxGeometry(2.3,.28,.7),new THREE.MeshLambertMaterial({color:0xf472b6}));scarf.position.set(0,.95,1.35);car.add(scarf);
+const wheelGeo=new THREE.CylinderGeometry(.42,.42,.35,18),wheelMat=new THREE.MeshLambertMaterial({color:0x111111});
+[[-1.05,1.35],[1.05,1.35],[-1.05,-1.35],[1.05,-1.35]].forEach(p=>{const w=new THREE.Mesh(wheelGeo,wheelMat);w.rotation.z=Math.PI/2;w.position.set(p[0],.42,p[1]);car.add(w)});
+scene.add(car);
+// coins
+const coins=[];const coinGeo=new THREE.TorusGeometry(.9,.28,12,28),coinMat=new THREE.MeshLambertMaterial({color:0x8b5cf6,emissive:0x4c1d95});
+for(let i=0;i<20;i++){const c=new THREE.Mesh(coinGeo,coinMat);const road=(Math.floor(rnd()*9)-4)*28;
+  if(rnd()<.5)c.position.set(rnd()*220-110,1.4,road);else c.position.set(road,1.4,rnd()*220-110);
+  scene.add(c);coins.push(c)}
+const keys={};addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true;if(e.key===' ')keys.space=true;if(e.key.toLowerCase()==='c')camMode=(camMode+1)%2});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key===' ')keys.space=false});
+document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;
+  b.addEventListener('touchstart',e=>{e.preventDefault();keys[k]=true},{passive:false});b.addEventListener('touchend',e=>{e.preventDefault();keys[k]=false},{passive:false});
+  b.addEventListener('touchcancel',()=>keys[k]=false);
+  b.addEventListener('mousedown',()=>keys[k]=true);b.addEventListener('mouseup',()=>keys[k]=false);b.addEventListener('mouseleave',()=>keys[k]=false);});
+let speed=0,angle=0,score=0,camMode=0,start=Date.now(),done=false;
+const scoreEl=document.getElementById('score'),timeEl=document.getElementById('time'),msg=document.getElementById('msg');
+function animate(){requestAnimationFrame(animate);
+  const up=keys.w||keys.arrowup||keys.up,down=keys.s||keys.arrowdown||keys.down,left=keys.a||keys.arrowleft||keys.left,right=keys.d||keys.arrowright||keys.right;
+  if(up)speed=Math.min(speed+.018,.85);else if(down)speed=Math.max(speed-.018,-.35);else speed*=.985;
+  if(keys.space)speed*=.9;
+  if(Math.abs(speed)>.01){if(left)angle+=.035*Math.sign(speed);if(right)angle-=.035*Math.sign(speed)}
+  const nx=car.position.x+Math.sin(angle)*speed,nz=car.position.z+Math.cos(angle)*speed;
+  let blocked=false;for(const c of colliders){if(Math.hypot(nx-c.x,nz-c.z)<c.r){blocked=true;break}}
+  if(!blocked&&Math.abs(nx)<126&&Math.abs(nz)<126){car.position.x=nx;car.position.z=nz}else speed*=-.25;
+  car.rotation.y=angle;
+  coins.forEach(c=>{if(!c.visible)return;c.rotation.y+=.05;c.position.y=1.4+Math.sin(Date.now()/300+c.position.x)*.2;
+    if(Math.hypot(car.position.x-c.position.x,car.position.z-c.position.z)<2.4){c.visible=false;score++;scoreEl.textContent='404 코인 '+score+'/20';
+      if(score===20&&!done){done=true;msg.textContent='전부 모았어요 ㅋㅋ 기록 '+((Date.now()-start)/1000).toFixed(1)+'초!'}}});
+  if(!done)timeEl.textContent=((Date.now()-start)/1000).toFixed(1)+'초 · 속도 '+Math.abs(Math.round(speed*120))+'km/h';
+  const back=camMode?26:13,high=camMode?24:7;
+  camera.position.lerp(new THREE.Vector3(car.position.x-Math.sin(angle)*back,high,car.position.z-Math.cos(angle)*back),.08);
+  camera.lookAt(car.position.x,1.5,car.position.z);
+  renderer.render(scene,camera);
+}
+animate();
+addEventListener('resize',()=>{const s=stageSize();camera.aspect=s.w/s.h;camera.updateProjectionMatrix();renderer.setSize(s.w,s.h)});
+</script>
+<script data-goatcounter="https://inventory404.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
