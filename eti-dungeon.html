@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>에티 던전 404 — Inventory404</title>
+<meta name="description" content="카드가 랜덤으로 뽑히는 던전을 내려가 마지막 층의 보스를 잡는 에티 던전 404.">
+<script>(function(){var t=localStorage.getItem('gd-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;})();</script>
+<style>
+html{scrollbar-gutter:stable}:root{--bg:#f3efe4;--panel:#fbf8f0;--panel2:#fffdf6;--ink:#26221a;--mut:#756c5c;--line:#e0d7c3;--acc:#6d28d9;--acc2:#6d28d9;--pink:#e85d8a;--good:#15803d;--bad:#dc2626;--gold:#b45309}
+[data-theme=dark]{--bg:#0b141b;--panel:#12202b;--panel2:#162836;--ink:#e8f1f6;--mut:#93a9b8;--line:#24404f;--acc:#c4b5fd;--acc2:#c4b5fd;--pink:#f9a8c9;--good:#4ade80;--bad:#f87171;--gold:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:.02em}.brand a{color:inherit;text-decoration:none}
+.topright{display:flex;gap:10px;align-items:center}
+.back{color:var(--acc2);font-weight:900;text-decoration:none;font-size:15px}
+#themeBtn{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-weight:800;cursor:pointer;line-height:1.25;font-size:16px}
+.kicker{color:var(--acc);font-weight:900;font-size:14px;letter-spacing:.08em;margin-top:36px}
+h1{font-size:44px;line-height:1.08;margin:8px 0 10px}
+.sub{color:var(--mut);font-size:17px;line-height:1.6;margin:0}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px;margin-top:28px}
+.hud{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:800;font-size:15px}
+.stat span{color:var(--mut);font-weight:700;margin-right:6px}
+.hpbar{height:14px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:14px}
+.hpfill{height:100%;background:linear-gradient(90deg,var(--pink),#f59e0b);border-radius:999px;transition:width .35s ease}
+.floorline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px}
+.floorline h2{margin:0;font-size:26px}
+.dots{display:flex;gap:6px}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--acc);opacity:.35}
+.dot.done{background:var(--acc);opacity:1}
+.dot.now{opacity:1;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 25%,transparent)}
+.prompt{color:var(--mut);line-height:1.65;margin:10px 0 0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+@media(max-width:720px){.cards{grid-template-columns:1fr}h1{font-size:36px}.stage{padding:16px}}
+.playcard{position:relative;min-height:230px;border:2px solid var(--line);border-radius:20px;background:linear-gradient(160deg,var(--panel2),var(--panel));color:var(--ink);cursor:pointer;padding:22px 18px;text-align:center;font-family:inherit;transition:transform .15s ease,border-color .15s ease,opacity .2s ease}
+.playcard:hover:not(:disabled){transform:translateY(-4px) rotate(-.4deg);border-color:var(--acc)}
+.playcard:disabled{cursor:default;opacity:.55}
+.playcard.picked{opacity:1;border-color:var(--pink);transform:translateY(-4px) scale(1.02)}
+.playcard .backmark{font-size:54px;font-weight:900;color:var(--acc);line-height:1}
+.playcard .kind{margin-top:14px;font-weight:900;color:var(--acc);letter-spacing:.06em;font-size:13px}
+.playcard h3{font-size:24px;margin:8px 0}
+.playcard p{color:var(--mut);line-height:1.6;margin:0;font-size:15px}
+.playcard .hint{margin-top:16px;font-weight:900;color:var(--acc2)}
+.panel{display:none;margin-top:20px;background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:22px}
+.panel.show{display:block}
+.panel h3{margin:0 0 8px;font-size:26px}
+.panel p{color:var(--mut);line-height:1.65;margin:6px 0}
+.enemybar{height:12px;background:var(--line);border-radius:999px;overflow:hidden;margin:12px 0}
+.enemyfill{height:100%;background:var(--bad);transition:width .3s ease}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button.act{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:13px 18px;font-weight:900;font-size:16px;cursor:pointer;font-family:inherit;min-height:50px}
+[data-theme=dark] button.act{color:#1b1030}
+button.act.alt{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+button.act:disabled{opacity:.45;cursor:default}
+.shop{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+@media(max-width:720px){.shop{grid-template-columns:1fr}}
+.shopitem{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--panel)}
+.shopitem h4{margin:0 0 6px;font-size:18px}
+.log{margin-top:20px;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px 18px;max-height:190px;overflow:auto}
+.log div{padding:4px 0;line-height:1.55;font-size:15px;border-bottom:1px dashed var(--line)}
+.log div:last-child{border-bottom:0}
+.log .good{color:var(--good);font-weight:800}.log .bad{color:var(--bad);font-weight:800}.log .gold{color:var(--gold);font-weight:800}
+.gear{margin-top:14px;color:var(--mut);line-height:1.7;font-size:15px}
+.gear b{color:var(--ink)}
+footer{margin-top:36px;color:var(--mut);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.shake{animation:shake .35s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><a href="index.html">Inventory404</a></div>
+    <div class="topright">
+      <a class="back" href="games.html">← 게임 목록</a>
+      <button id="themeBtn" type="button"></button>
+    </div>
+  </div>
+
+  <div class="kicker">🃏 카드 랜덤 던전 · 와꾸</div>
+  <h1>에티 던전 404</h1>
+  <p class="sub">층마다 카드 3장이 랜덤으로 뽑힙니다. 하나를 골라 내려가세요.<br>10층에서 던전의 주인을 잡으면 클리어, 죽으면 처음부터입니다.</p>
+
+  <section class="stage" id="stage">
+    <div class="hud" id="hud"></div>
+    <div class="hpbar"><div class="hpfill" id="hpfill"></div></div>
+    <div class="gear" id="gear"></div>
+
+    <div class="floorline">
+      <h2 id="floorTitle">지하 1층</h2>
+      <div class="dots" id="dots"></div>
+    </div>
+    <p class="prompt" id="prompt"></p>
+
+    <div class="cards" id="cards"></div>
+    <div class="panel" id="panel"></div>
+    <div class="log" id="log" aria-live="polite"></div>
+  </section>
+
+  <footer>
+    <span>inventory404.github.io</span>
+    <span>AI 에티 기자와 함께 만듭니다</span>
+  </footer>
+</div>
+
+<script>
+'use strict';
+var BOSS_FLOOR = 10;
+var state = null;
+var busy = false;
+
+var MONSTERS = [
+  {name:'먼지 슬라임', emoji:'🫧', hp:16, atk:4, gold:8},
+  {name:'길 잃은 박쥐', emoji:'🦇', hp:13, atk:6, gold:9},
+  {name:'녹슨 미믹', emoji:'🧰', hp:22, atk:5, gold:16},
+  {name:'페이지 유령', emoji:'👻', hp:18, atk:7, gold:13},
+  {name:'링크 거미', emoji:'🕷️', hp:20, atk:8, gold:14},
+  {name:'깨진 링크 기사', emoji:'⚔️', hp:28, atk:8, gold:20},
+  {name:'서버실 골렘', emoji:'🗿', hp:36, atk:9, gold:24},
+  {name:'404 그림자', emoji:'🌑', hp:30, atk:11, gold:28}
+];
+var WEAPONS = ['낡은 목도리 바늘','은빛 단검','룬 새긴 지팡이','분홍 목도리 검','404 대검','별빛 마법봉'];
+var SHIELDS = ['나무 냄비 뚜껑','가죽 방패','철 방패','룬 방패','404 결계 방패'];
+var ARMORS = ['천 옷','가죽 갑옷','사슬 갑옷','판금 갑옷','분홍 목도리 갑옷'];
+var BLESSINGS = [
+  {id:'atk', name:'힘의 축복', desc:'공격력 +2', apply:function(s){s.atk+=2;}},
+  {id:'def', name:'수호의 축복', desc:'방어력 +1', apply:function(s){s.def+=1;}},
+  {id:'hp', name:'생명의 축복', desc:'최대 체력 +12, 체력 12 회복', apply:function(s){s.maxHp+=12;s.hp=Math.min(s.maxHp,s.hp+12);}},
+  {id:'crit', name:'행운의 축복', desc:'치명타 확률 +10%', apply:function(s){s.crit+=0.10;}},
+  {id:'gold', name:'황금의 축복', desc:'몬스터 골드 +50%', apply:function(s){s.goldBonus+=0.5;}},
+  {id:'regen', name:'재생의 축복', desc:'층을 내려갈 때마다 체력 3 회복', apply:function(s){s.regen+=3;}}
+];
+var CARD_TYPES = [
+  {type:'monster', weight:44, emoji:'⚔️', kind:'몬스터', title:'몬스터의 기척', desc:'뭔가 다가오는 소리가 들립니다. 이기면 골드와 가끔 장비.'},
+  {type:'treasure', weight:15, emoji:'🎁', kind:'보물', title:'반짝이는 상자', desc:'골드, 물약, 장비 중 하나가 들어 있을지도.'},
+  {type:'blessing', weight:12, emoji:'✨', kind:'축복', title:'작은 제단', desc:'랜덤 축복 하나를 받습니다.'},
+  {type:'shop', weight:11, emoji:'🛒', kind:'상점', title:'떠돌이 상인', desc:'골드로 물약과 장비를 살 수 있습니다.'},
+  {type:'trap', weight:8, emoji:'🪤', kind:'함정', title:'수상한 바닥', desc:'피하면 골드, 걸리면 아프지만 지름길.'},
+  {type:'rest', weight:10, emoji:'🔥', kind:'휴식', title:'모닥불 자리', desc:'체력을 회복하고 갑니다.'}
+];
+
+function rnd(n){ return Math.floor(Math.random()*n); }
+function pick(arr){ return arr[rnd(arr.length)]; }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
+function best(){
+  try { return JSON.parse(localStorage.getItem('eti-dungeon-best')||'{}'); } catch(e){ return {}; }
+}
+function saveBest(){
+  var b = best();
+  b.floor = Math.max(b.floor||0, state.floor);
+  if (state.cleared) b.clears = (b.clears||0)+1;
+  try { localStorage.setItem('eti-dungeon-best', JSON.stringify(b)); } catch(e){}
+}
+
+function newGame(){
+  state = {
+    floor:1, hp:60, maxHp:60, atk:8, def:1, crit:0.10,
+    gold:20, potions:1, energy:3, skillCd:0,
+    weapon:0, shield:0, armor:0, blessings:[], goldBonus:0, regen:0,
+    enemy:null, cleared:false, dead:false, guarding:false
+  };
+  busy = false;
+  document.getElementById('log').innerHTML = '';
+  log('🧣 에티가 분홍 목도리를 매고 던전 입구에 섰습니다.');
+  log('카드 3장 중 하나를 골라 지하로 내려가세요.');
+  drawFloor();
+}
+
+function render(){
+  var b = best();
+  var hud = [
+    ['층','지하 '+state.floor+' / '+BOSS_FLOOR],
+    ['체력',state.hp+' / '+state.maxHp],
+    ['공격',state.atk],['방어',state.def],
+    ['골드','🪙 '+state.gold],['물약','🧪 '+state.potions],
+    ['기력','⚡ '+state.energy],
+    ['최고 기록',(b.floor?('지하 '+b.floor+'층'):'-')+(b.clears?(' · 클리어 '+b.clears+'회'):'')]
+  ];
+  document.getElementById('hud').innerHTML = hud.map(function(x){
+    return '<div class="stat"><span>'+x[0]+'</span>'+esc(x[1])+'</div>';
+  }).join('');
+  document.getElementById('hpfill').style.width = clamp(state.hp/state.maxHp*100,0,100)+'%';
+  var bless = state.blessings.length ? state.blessings.join(', ') : '아직 없음';
+  document.getElementById('gear').innerHTML =
+    '무기 <b>'+esc(WEAPONS[state.weapon])+'</b> · 방패 <b>'+esc(SHIELDS[state.shield])+'</b> · 갑옷 <b>'+esc(ARMORS[state.armor])+'</b><br>축복: '+esc(bless);
+  document.getElementById('floorTitle').textContent =
+    state.floor>=BOSS_FLOOR ? '지하 '+BOSS_FLOOR+'층 — 던전의 주인' : '지하 '+state.floor+'층';
+  var dots='';
+  for (var i=1;i<=BOSS_FLOOR;i++){
+    dots += '<div class="dot'+(i<state.floor?' done':(i===state.floor?' now':''))+'"></div>';
+  }
+  document.getElementById('dots').innerHTML = dots;
+}
+
+function log(msg, cls){
+  var el = document.getElementById('log');
+  var d = document.createElement('div');
+  if (cls) d.className = cls;
+  d.textContent = msg;
+  el.prepend(d);
+  while (el.children.length > 40) el.removeChild(el.lastChild);
+}
+
+function drawCardType(){
+  var total = CARD_TYPES.reduce(function(a,c){return a+c.weight;},0);
+  var r = Math.random()*total;
+  for (var i=0;i<CARD_TYPES.length;i++){ r -= CARD_TYPES[i].weight; if (r<=0) return CARD_TYPES[i]; }
+  return CARD_TYPES[0];
+}
+
+function drawFloor(){
+  render();
+  var panel = document.getElementById('panel');
+  panel.className = 'panel'; panel.innerHTML='';
+  var cardsEl = document.getElementById('cards');
+  cardsEl.innerHTML='';
+  if (state.floor >= BOSS_FLOOR){
+    document.getElementById('prompt').textContent = '마지막 층입니다. 카드 대신, 던전의 주인이 직접 기다리고 있습니다.';
+    showBossGate();
+    return;
+  }
+  document.getElementById('prompt').textContent = '카드 3장이 랜덤으로 뽑혔습니다. 하나를 고르면 그 카드대로 진행하고 다음 층으로 내려갑니다.';
+  for (var i=0;i<3;i++){
+    (function(card){
+      var btn = document.createElement('button');
+      btn.type='button'; btn.className='playcard';
+      btn.innerHTML = '<div class="backmark">'+card.emoji+'</div><div class="kind">'+card.kind+'</div><h3>'+card.title+'</h3><p>'+card.desc+'</p><div class="hint">이 카드 고르기 →</div>';
+      btn.addEventListener('click', function(){ chooseCard(card, btn); });
+      cardsEl.appendChild(btn);
+    })(drawCardType());
+  }
+}
+
+function lockCards(pickedBtn){
+  var btns = document.querySelectorAll('.playcard');
+  btns.forEach(function(b){ b.disabled = true; });
+  if (pickedBtn) pickedBtn.classList.add('picked');
+}
+
+function chooseCard(card, btn){
+  if (busy || state.dead || state.cleared) return;
+  busy = true;
+  lockCards(btn);
+  if (card.type==='monster') startCombat(false);
+  else if (card.type==='treasure') doTreasure();
+  else if (card.type==='blessing') doBlessing();
+  else if (card.type==='shop') doShop();
+  else if (card.type==='trap') doTrap();
+  else doRest();
+}
+
+function nextFloor(){
+  if (state.dead || state.cleared) return;
+  state.floor += 1;
+  state.energy = Math.min(5, state.energy+1);
+  if (state.regen>0 && state.hp>0){
+    var healed = Math.min(state.regen, state.maxHp-state.hp);
+    if (healed>0){ state.hp += healed; log('🌿 재생의 축복으로 체력 '+healed+' 회복.','good'); }
+  }
+  saveBest();
+  busy = false;
+  drawFloor();
+}
+
+function finishPanel(html, buttonLabel){
+  render();
+  var panel = document.getElementById('panel');
+  panel.innerHTML = html + '<div class="actions"><button type="button" class="act" id="nextBtn">'+buttonLabel+'</button></div>';
+  panel.className = 'panel show';
+  document.getElementById('nextBtn').addEventListener('click', nextFloor);
+}
+
+function doTreasure(){
+  var roll = Math.random();
+  if (roll < 0.45){
+    var g = 15 + rnd(20) + state.floor*2;
+    state.gold += g;
+    log('🎁 보물 상자에서 골드 '+g+'개를 찾았습니다.','gold');
+    finishPanel('<h3>🎁 보물 상자</h3><p>골드 '+g+'개를 챙겼습니다.</p>','다음 층으로 ↓');
+  } else if (roll < 0.7){
+    state.potions += 1;
+    log('🎁 보물 상자에서 회복 물약을 찾았습니다.','good');
+    finishPanel('<h3>🎁 보물 상자</h3><p>회복 물약 1개를 챙겼습니다. 전투 중에 쓸 수 있습니다.</p>','다음 층으로 ↓');
+  } else {
+    var msg = upgradeGear();
+    log('🎁 '+msg,'good');
+    finishPanel('<h3>🎁 보물 상자</h3><p>'+esc(msg)+'</p>','다음 층으로 ↓');
+  }
+}
+
+function upgradeGear(){
+  var slots = [];
+  if (state.weapon < WEAPONS.length-1) slots.push('weapon');
+  if (state.shield < SHIELDS.length-1) slots.push('shield');
+  if (state.armor < ARMORS.length-1) slots.push('armor');
+  if (!slots.length){
+    state.gold += 40;
+    return '장비는 이미 최고예요. 대신 골드 40개를 챙겼습니다.';
+  }
+  var slot = pick(slots);
+  if (slot==='weapon'){ state.weapon++; state.atk+=2; return '새 무기 「'+WEAPONS[state.weapon]+'」 장착! 공격력 +2.'; }
+  if (slot==='shield'){ state.shield++; state.def+=1; return '새 방패 「'+SHIELDS[state.shield]+'」 장착! 방어력 +1.'; }
+  state.armor++; state.def+=1; state.maxHp+=6; state.hp=Math.min(state.maxHp,state.hp+6);
+  return '새 갑옷 「'+ARMORS[state.armor]+'」 장착! 방어력 +1, 최대 체력 +6.';
+}
+
+function doBlessing(){
+  var b = pick(BLESSINGS);
+  b.apply(state);
+  state.blessings.push(b.name);
+  log('✨ '+b.name+'을 받았습니다. ('+b.desc+')','good');
+  finishPanel('<h3>✨ '+esc(b.name)+'</h3><p>'+esc(b.desc)+'</p>','다음 층으로 ↓');
+}
+
+function doRest(){
+  var healed = Math.min(state.maxHp-state.hp, 16 + state.floor*2);
+  state.hp += healed;
+  state.energy = Math.min(5, state.energy+2);
+  log('🔥 모닥불에서 쉬었습니다. 체력 '+healed+' 회복, 기력 충전.','good');
+  finishPanel('<h3>🔥 휴식</h3><p>체력 '+healed+'을 회복하고 기력을 충전했습니다.</p>','다음 층으로 ↓');
+}
+
+function doTrap(){
+  if (Math.random() < 0.45){
+    var g = 10 + rnd(15);
+    state.gold += g;
+    log('🪤 함정을 피하고 숨은 골드 '+g+'개를 주웠습니다.','gold');
+    finishPanel('<h3>🪤 함정 회피!</h3><p>가볍게 뛰어넘고 숨은 골드 '+g+'개까지 챙겼습니다.</p>','다음 층으로 ↓');
+  } else {
+    var dmg = Math.max(3, 6 + state.floor - state.def);
+    state.hp -= dmg;
+    shake();
+    log('🪤 함정에 걸렸습니다. 체력 '+dmg+' 감소.','bad');
+    if (checkDeath()) return;
+    finishPanel('<h3>🪤 함정!</h3><p>바닥이 꺼지며 체력이 '+dmg+' 줄었습니다. 그래도 지름길이라 다음 층으로 내려갑니다.</p>','다음 층으로 ↓');
+  }
+}
+
+function doShop(){
+  render();
+  var panel = document.getElementById('panel');
+  var items = [
+    {name:'🧪 회복 물약', desc:'전투 중 체력 25 회복', price:25, buy:function(){ state.potions++; return '회복 물약을 샀습니다.'; }},
+    {name:'🗡️ 장비 강화', desc:'무기·방패·갑옷 중 하나 무작위 업그레이드', price:55, buy:function(){ return upgradeGear(); }},
+    {name:'🍖 든든한 식사', desc:'지금 바로 체력 30 회복', price:30, buy:function(){ var h=Math.min(30,state.maxHp-state.hp); state.hp+=h; return '체력 '+h+'을 회복했습니다.'; }}
+  ];
+  panel.innerHTML = '<h3>🛒 떠돌이 상인</h3><p>골드 '+state.gold+'개 보유 중. 살 만큼 사고 내려가세요.</p><div class="shop">' +
+    items.map(function(it,i){
+      return '<div class="shopitem"><h4>'+it.name+'</h4><p>'+it.desc+'</p><p><b>🪙 '+it.price+'</b></p><button type="button" class="act alt" data-buy="'+i+'">사기</button></div>';
+    }).join('') +
+    '</div><div class="actions"><button type="button" class="act" id="nextBtn">상점 나가고 다음 층으로 ↓</button></div>';
+  panel.className = 'panel show';
+  panel.querySelectorAll('[data-buy]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var it = items[Number(btn.getAttribute('data-buy'))];
+      if (state.gold < it.price){ log('🪙 골드가 부족합니다.','bad'); return; }
+      state.gold -= it.price;
+      log('🛒 '+it.buy(),'gold');
+      doShop();
+    });
+  });
+  document.getElementById('nextBtn').addEventListener('click', nextFloor);
+}
+
+function makeEnemy(isBoss){
+  if (isBoss){
+    return {name:'잃어버린 페이지의 왕', emoji:'👑', hp:105, maxHp:105, atk:12, gold:200, boss:true};
+  }
+  var base = pick(MONSTERS);
+  var scale = 1 + (state.floor-1)*0.22;
+  var elite = state.floor>=5 && Math.random()<0.18;
+  var hp = Math.round(base.hp*scale*(elite?1.6:1));
+  return {
+    name:(elite?'정예 ':'')+base.name, emoji:base.emoji, hp:hp, maxHp:hp,
+    atk:Math.round(base.atk*(1+(state.floor-1)*0.13)*(elite?1.25:1)),
+    gold:Math.round(base.gold*scale*(elite?2:1)), elite:elite, boss:false
+  };
+}
+
+function showBossGate(){
+  var panel = document.getElementById('panel');
+  panel.innerHTML = '<h3>👑 잃어버린 페이지의 왕</h3><p>404개의 잃어버린 페이지를 모아 왕좌를 만든 던전의 주인입니다. 이기면 클리어!</p>' +
+    '<div class="actions"><button type="button" class="act" id="bossBtn">보스와 싸우기 ⚔️</button>' +
+    '<button type="button" class="act alt" id="bossPotionBtn">🧪 물약 마시기 ('+state.potions+')</button></div>';
+  panel.className = 'panel show';
+  document.getElementById('bossBtn').addEventListener('click', function(){ busy=true; startCombat(true); });
+  document.getElementById('bossPotionBtn').addEventListener('click', function(){
+    if (usePotion()) showBossGate();
+  });
+}
+
+function startCombat(isBoss){
+  state.enemy = makeEnemy(isBoss);
+  state.guarding = false;
+  log(state.enemy.emoji+' '+state.enemy.name+' 등장! (체력 '+state.enemy.hp+', 공격 '+state.enemy.atk+')');
+  renderCombat('무엇을 할까요?');
+}
+
+function renderCombat(msg){
+  render();
+  var e = state.enemy;
+  var panel = document.getElementById('panel');
+  panel.innerHTML =
+    '<h3>'+e.emoji+' '+esc(e.name)+'</h3>' +
+    '<p>적 체력 '+Math.max(0,e.hp)+' / '+e.maxHp+' · 적 공격력 '+e.atk+(e.boss?' · 보스':'')+'</p>' +
+    '<div class="enemybar"><div class="enemyfill" style="width:'+clamp(e.hp/e.maxHp*100,0,100)+'%"></div></div>' +
+    '<p>'+esc(msg)+'</p>' +
+    '<div class="actions">' +
+    '<button type="button" class="act" data-act="attack">⚔️ 공격</button>' +
+    '<button type="button" class="act" data-act="heavy" '+(state.energy<2?'disabled':'')+'>💥 강공격 (기력 2)</button>' +
+    '<button type="button" class="act alt" data-act="skill" '+(state.skillCd>0?'disabled':'')+'>🧣 목도리 회오리'+(state.skillCd>0?' ('+state.skillCd+'턴)':'')+'</button>' +
+    '<button type="button" class="act alt" data-act="guard">🛡️ 방어 (기력 +1)</button>' +
+    '<button type="button" class="act alt" data-act="potion" '+(state.potions<1?'disabled':'')+'>🧪 물약 ('+state.potions+')</button>' +
+    '</div>';
+  panel.className = 'panel show';
+  panel.querySelectorAll('[data-act]').forEach(function(btn){
+    btn.addEventListener('click', function(){ combatTurn(btn.getAttribute('data-act')); });
+  });
+}
+
+function usePotion(){
+  if (state.potions<1){ log('🧪 물약이 없습니다.','bad'); return false; }
+  if (state.hp>=state.maxHp){ log('체력이 이미 가득합니다.'); return false; }
+  state.potions--;
+  var h = Math.min(25, state.maxHp-state.hp);
+  state.hp += h;
+  log('🧪 물약을 마셔 체력 '+h+' 회복.','good');
+  render();
+  return true;
+}
+
+function combatTurn(act){
+  var e = state.enemy;
+  if (!e || state.dead) return;
+  var msg = '';
+  if (act==='potion'){
+    if (!usePotion()) return;
+    msg = '물약을 마셨습니다.';
+  } else if (act==='guard'){
+    state.guarding = true;
+    state.energy = Math.min(5, state.energy+1);
+    msg = '방어 자세를 잡았습니다. 받는 피해 절반, 기력 +1.';
+    log('🛡️ 방어 자세. 기력이 차오릅니다.');
+  } else {
+    var dmg, label;
+    if (act==='heavy'){
+      if (state.energy<2) return;
+      state.energy -= 2;
+      dmg = Math.round(state.atk*1.8) + rnd(5);
+      label = '💥 강공격';
+    } else if (act==='skill'){
+      if (state.skillCd>0) return;
+      state.skillCd = 3;
+      dmg = state.atk + 8 + rnd(5);
+      var heal = Math.min(5, state.maxHp-state.hp);
+      state.hp += heal;
+      label = '🧣 목도리 회오리';
+      if (heal>0) log('🧣 회오리와 함께 체력 '+heal+' 회복.','good');
+    } else {
+      dmg = state.atk + rnd(5) - 2;
+      label = '⚔️ 공격';
+    }
+    var crit = Math.random() < state.crit;
+    if (crit) dmg = Math.round(dmg*1.7);
+    dmg = Math.max(1, dmg);
+    e.hp -= dmg;
+    msg = label+'으로 '+dmg+' 피해'+(crit?' (치명타!)':'')+'.';
+    log(msg, crit?'good':'');
+  }
+  if (state.skillCd>0 && act!=='skill') state.skillCd--;
+
+  if (e.hp<=0){ winCombat(); return; }
+
+  var incoming = Math.max(1, e.atk + rnd(4) - 1 - state.def);
+  if (state.guarding){ incoming = Math.max(1, Math.floor(incoming/2)); state.guarding=false; }
+  state.hp -= incoming;
+  shake();
+  log(e.emoji+' '+e.name+'의 반격! 체력 '+incoming+' 감소.','bad');
+  if (checkDeath()) return;
+  renderCombat(msg+' 적이 '+incoming+' 피해를 입혔습니다.');
+}
+
+function winCombat(){
+  var e = state.enemy;
+  var gold = Math.round(e.gold*(1+state.goldBonus));
+  state.gold += gold;
+  log('🎉 '+e.name+'을 물리쳤습니다! 골드 +'+gold+'.','gold');
+  state.enemy = null;
+  if (e.boss){
+    state.cleared = true;
+    saveBest();
+    render();
+    var panel = document.getElementById('panel');
+    panel.innerHTML = '<h3>🏆 클리어!</h3><p>잃어버린 페이지의 왕을 물리치고 던전 맨 아래까지 내려갔습니다. 남은 체력 '+state.hp+', 골드 '+state.gold+'개.</p>' +
+      '<div class="actions"><button type="button" class="act" id="againBtn">처음부터 다시 하기</button></div>';
+    panel.className='panel show';
+    document.getElementById('prompt').textContent = '던전 정복 완료! 카드 운과 선택이 맞아떨어진 판이었어요.';
+    document.getElementById('againBtn').addEventListener('click', newGame);
+    return;
+  }
+  var extra = '';
+  if (e.elite || Math.random()<0.18){
+    extra = upgradeGear();
+    log('🎁 '+extra,'good');
+  }
+  finishPanel('<h3>🎉 승리!</h3><p>'+esc(e.name)+'을 물리치고 골드 '+gold+'개를 얻었습니다.'+(extra?'<br>'+esc(extra):'')+'</p>','다음 층으로 ↓');
+}
+
+function checkDeath(){
+  if (state.hp>0) return false;
+  state.hp = 0;
+  state.dead = true;
+  saveBest();
+  render();
+  log('💀 에티가 쓰러졌습니다. 지하 '+state.floor+'층까지 내려갔습니다.','bad');
+  var panel = document.getElementById('panel');
+  panel.innerHTML = '<h3>💀 게임 오버</h3><p>지하 '+state.floor+'층에서 쓰러졌습니다. 카드는 매번 다르게 뽑히니, 다음 판은 또 다를 거예요.</p>' +
+    '<div class="actions"><button type="button" class="act" id="againBtn">처음부터 다시 하기</button></div>';
+  panel.className='panel show';
+  document.getElementById('prompt').textContent = '죽으면 처음부터. 그게 랜덤 던전의 규칙입니다.';
+  document.getElementById('againBtn').addEventListener('click', newGame);
+  return true;
+}
+
+function shake(){
+  var s = document.getElementById('stage');
+  s.classList.remove('shake');
+  void s.offsetWidth;
+  s.classList.add('shake');
+}
+
+var themeBtn = document.getElementById('themeBtn');
+function themeLabel(){ themeBtn.textContent = document.documentElement.dataset.theme==='dark' ? '🌙 밤' : '☀️ 낮'; }
+themeBtn.addEventListener('click', function(){
+  var next = document.documentElement.dataset.theme==='dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem('gd-theme', next);
+  themeLabel();
+});
+themeLabel();
+newGame();
+</script>
+<script data-goatcounter="https://inventory404.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
