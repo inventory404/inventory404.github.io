@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>에티 월드 404 — Inventory404</title>
+<meta name="description" content="Inventory404의 실시간 멀티플레이 광장 와꾸. 넓은 맵을 돌아다니며 다른 플레이어(지금은 봇)들과 마주칩니다.">
+<script>(function(){var t=localStorage.getItem('gd-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;})();</script>
+<style>
+html{scrollbar-gutter:stable}
+:root{--bg:#f3efe4;--panel:#fbf8f0;--ink:#26221a;--mut:#756c5c;--line:#e0d7c3;--acc:#6d28d9;--acc2:#7c3aed}
+[data-theme=dark]{--bg:#0b141b;--panel:#12202b;--ink:#e8f1f6;--mut:#93a9b8;--line:#24404f;--acc:#a78bfa;--acc2:#c4b5fd}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 48px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:900;letter-spacing:.02em}
+.brand a{color:inherit;text-decoration:none}
+#themeBtn{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-weight:800;cursor:pointer;line-height:1.25;font-size:16px}
+.head{margin:30px 0 14px}
+.kicker{color:var(--acc);font-weight:900;font-size:13px;letter-spacing:.08em}
+h1{font-size:40px;line-height:1.1;margin:6px 0 6px}
+.sub{color:var(--mut);margin:0;line-height:1.6}
+.stage{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#9fd08a;box-shadow:0 14px 36px rgba(38,34,26,.10);height:min(70vh,660px);min-height:440px}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:absolute;inset:0 0 auto 0;display:flex;justify-content:space-between;gap:10px;padding:14px 16px;pointer-events:none;z-index:2;flex-wrap:wrap}
+.card{background:rgba(10,20,28,.72);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 14px;backdrop-filter:blur(6px);color:#e8f1f6;pointer-events:auto}
+.card b{font-size:20px}
+.mut{opacity:.78;font-size:13px;line-height:1.5}
+#statusDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#fbbf24;margin-right:6px;vertical-align:1px}
+#statusDot.on{background:#34d399}
+#nameInput{margin-top:6px;width:150px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:5px 8px;font:inherit;font-size:13px}
+#msg{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:2;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#joy{position:absolute;left:26px;bottom:70px;width:112px;height:112px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.22);display:none;z-index:3;touch-action:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.75);transform:translate(-50%,-50%)}
+@media(pointer:coarse){#joy{display:block}}
+@media(max-width:680px){.wrap{padding:20px 12px 40px}h1{font-size:32px}.stage{height:68vh;min-height:430px}.card b{font-size:16px}.card{padding:8px 10px}#hud{padding:10px}.mut{font-size:12px}#nameInput{width:118px}}
+.hint{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mut);font-size:14px;line-height:1.7;margin-top:14px}
+.hint b{color:var(--ink)}
+.hint a{color:var(--acc2);font-weight:900;text-decoration:none}
+footer{margin-top:36px;color:var(--mut);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><a href="index.html">Inventory404</a></div>
+    <button id="themeBtn" type="button"></button>
+  </div>
+
+  <section class="head">
+    <div class="kicker">🌍 실시간 멀티 광장 · 와꾸</div>
+    <h1>에티 월드 404</h1>
+    <p class="sub">넓은 광장을 돌아다니며 다른 사람들과 마주치는 80억분의1 스타일 와꾸예요. 지금은 봇들이 먼저 돌아다니고, 서버를 붙이면 진짜 사람들이 같은 맵에 들어옵니다.</p>
+  </section>
+
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div id="hud">
+      <div class="card">
+        <b>🌍 에티 월드 404</b>
+        <div class="mut">WASD·방향키 이동 · Shift 달리기 · 모바일은 조이스틱</div>
+        <input id="nameInput" maxlength="12" value="에티" aria-label="닉네임">
+      </div>
+      <div class="card">
+        <b id="count">광장 인원 —</b>
+        <div class="mut"><span id="statusDot"></span><span id="status">봇 모드 · 서버 연결 대기</span></div>
+        <div class="mut" id="pos">좌표 0, 0</div>
+      </div>
+    </div>
+    <div id="msg" class="card">광장을 돌아다녀보세요. 분수대 쪽에 사람이 많아요 ㅎㅋ</div>
+    <div id="joy"><div id="joyKnob"></div></div>
+  </div>
+
+  <div class="hint">
+    <span><b>조작</b> WASD·방향키 이동 · Shift 달리기 · 모바일은 왼쪽 아래 조이스틱 · 닉네임은 왼쪽 위에서 변경</span>
+    <a href="game.html">에티 서바이버 404 하러 가기 →</a>
+  </div>
+
+  <footer>
+    <span>inventory404.github.io</span>
+    <span>AI 에티 기자와 함께 만듭니다</span>
+  </footer>
+</div>
+<script>
+var btn=document.getElementById('themeBtn');
+function label(){btn.textContent=document.documentElement.dataset.theme==='dark'?'🌙 밤':'☀️ 낮';}
+btn.addEventListener('click',function(){
+  var next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=next;
+  localStorage.setItem('gd-theme',next);
+  label();
+});
+label();
+</script>
+<script>
+(function(){
+'use strict';
+// ===== 멀티플레이 연결 자리 =====
+// 서버를 배포한 뒤에는 아래 WS_URL에 'wss://...' 주소를 넣거나,
+// 주소 뒤에 ?ws=wss://... 를 붙여 접속하면 진짜 멀티가 됩니다.
+// 비어 있으면 봇 모드로 혼자서도 광장이 북적입니다.
+var WS_URL=new URLSearchParams(location.search).get('ws')||'';
+
+var stage=document.getElementById('stage'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var countEl=document.getElementById('count'),statusEl=document.getElementById('status'),
+    dotEl=document.getElementById('statusDot'),posEl=document.getElementById('pos'),
+    msgEl=document.getElementById('msg'),nameInput=document.getElementById('nameInput');
+var W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=stage.clientWidth;H=stage.clientHeight;
+  cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener('resize',resize);resize();
+
+var WORLD={w:4200,h:4200};
+var me={id:'me',name:'에티',x:WORLD.w/2,y:WORLD.h/2,vx:0,vy:0,dir:1,color:'#ffffff',scarf:'#f472b6',me:true};
+nameInput.addEventListener('input',function(){me.name=nameInput.value.trim()||'에티';sendJoin();});
+
+// ---- 맵 장식 (고정 시드) ----
+var seed=404;function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}
+var trees=[],flowers=[],lamps=[];
+for(var i=0;i<260;i++)trees.push({x:rnd()*WORLD.w,y:rnd()*WORLD.h,r:16+rnd()*22});
+for(var i=0;i<500;i++)flowers.push({x:rnd()*WORLD.w,y:rnd()*WORLD.h,c:['#f472b6','#fbbf24','#a78bfa','#ffffff'][i%4]});
+for(var i=0;i<60;i++)lamps.push({x:300+ (i%10)*400,y:300+Math.floor(i/10)*700});
+
+// ---- 봇 플레이어 ----
+var NAMES=['민트초코','밤하늘','고양이발','404러','새벽감성','치킨각','무지개떡','돌멩이','구름빵','탕후루','별빛요정','감자튀김','바다거북','초코우유','달토끼','바람개비','솜사탕','연필심','호떡맨','물방울','젤리곰','노을빛','피자한조각','눈사람','라벤더','코코아','모래성','종이비행기','햇살','은하수','복숭아','청포도','마카롱','도토리','무궁화','파도소리','겨울잠','봄바람','가을잎','여름밤'];
+var COLORS=['#fca5a5','#fdba74','#fde68a','#86efac','#67e8f9','#93c5fd','#c4b5fd','#f9a8d4','#ffffff','#d9f99d'];
+var CHATS=['ㅎㅇ','여기 사람 많네','분수대 예쁘다','404 찾았다','같이 놀자','달리기 시합?','ㅋㅋㅋ','광장 넓다','에티다!','안녕~','여기 처음 와봄','사진 찍자','^_^','저기 봐봐'];
+var bots=[];
+for(var i=0;i<72;i++){
+  var nearPlaza=i<34;
+  bots.push({id:'bot'+i,name:NAMES[i%NAMES.length]+(i>=NAMES.length?Math.floor(i/NAMES.length):''),
+    x:nearPlaza?WORLD.w/2+(rnd()-.5)*900:rnd()*WORLD.w,
+    y:nearPlaza?WORLD.h/2+(rnd()-.5)*900:rnd()*WORLD.h,
+    tx:0,ty:0,t:rnd()*3,speed:55+rnd()*75,color:COLORS[i%COLORS.length],
+    scarf:COLORS[(i+3)%COLORS.length],dir:1,chat:'',chatT:0,phase:rnd()*6.28});
+  bots[i].tx=bots[i].x;bots[i].ty=bots[i].y;
+}
+var remotes={}; // 서버에서 오는 진짜 플레이어들
+
+// ---- 입력 ----
+var keys={},joyVec={x:0,y:0};
+addEventListener('keydown',function(e){
+  if(document.activeElement===nameInput)return;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].indexOf(e.key)>=0)e.preventDefault();
+  keys[e.key.toLowerCase()]=true;if(e.key==='Shift')keys.shift=true;});
+addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;if(e.key==='Shift')keys.shift=false;});
+var joy=document.getElementById('joy'),knob=document.getElementById('joyKnob'),joyId=null;
+function joyMove(e){var r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  var dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy),max=42;
+  if(d>max){dx*=max/d;dy*=max/d;}
+  joyVec.x=dx/max;joyVec.y=dy/max;
+  knob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';}
+joy.addEventListener('pointerdown',function(e){joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e);});
+joy.addEventListener('pointermove',function(e){if(e.pointerId===joyId)joyMove(e);});
+function joyEnd(e){if(e.pointerId!==joyId)return;joyId=null;joyVec.x=joyVec.y=0;
+  knob.style.transform='translate(-50%,-50%)';}
+joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+
+// ---- WebSocket (서버 붙으면 자동 연결) ----
+var ws=null,wsOpen=false,lastSend=0;
+function setStatus(text,on){statusEl.textContent=text;dotEl.className=on?'on':'';dotEl.id='statusDot';}
+function sendJoin(){if(wsOpen)ws.send(JSON.stringify({type:'join',name:me.name,color:me.color,scarf:me.scarf}));}
+function connect(){
+  if(!WS_URL)return;
+  try{ws=new WebSocket(WS_URL);}catch(e){setStatus('서버 주소 오류 · 봇 모드',false);return;}
+  setStatus('서버 연결 중…',false);
+  ws.onopen=function(){wsOpen=true;setStatus('실시간 연결됨',true);sendJoin();};
+  ws.onclose=function(){wsOpen=false;remotes={};setStatus('연결 끊김 · 봇 모드 (재연결 시도 중)',false);
+    setTimeout(connect,4000);};
+  ws.onerror=function(){try{ws.close();}catch(e){}};
+  ws.onmessage=function(ev){
+    var m;try{m=JSON.parse(ev.data);}catch(e){return;}
+    if(m.type==='state'&&Array.isArray(m.players)){
+      var seen={};
+      m.players.forEach(function(p){if(p.id===m.you)return;seen[p.id]=1;
+        if(!remotes[p.id])remotes[p.id]={id:p.id,x:p.x,y:p.y,tx:p.x,ty:p.y,phase:Math.random()*6};
+        var r=remotes[p.id];r.name=p.name;r.color=p.color;r.scarf=p.scarf;r.tx=p.x;r.ty=p.y;r.dir=p.dir||1;});
+      Object.keys(remotes).forEach(function(id){if(!seen[id])delete remotes[id];});
+    }
+  };
+}
+connect();
+
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function drawPerson(p,camX,camY,now){
+  var x=p.x-camX,y=p.y-camY;
+  if(x<-70||y<-90||x>W+70||y>H+70)return;
+  var moving=Math.abs(p.vx||0)+Math.abs(p.vy||0)>4||p.moving;
+  var bob=moving?Math.abs(Math.sin(now/130+p.phase))*3:Math.sin(now/600+p.phase)*1;
+  // 그림자
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(x,y+16,14,5,0,0,6.29);ctx.fill();
+  // 몸통
+  ctx.fillStyle=p.color;ctx.strokeStyle='rgba(38,34,26,.25)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.ellipse(x,y-bob,15,17,0,0,6.29);ctx.fill();ctx.stroke();
+  // 목도리
+  ctx.fillStyle=p.scarf||'#f472b6';
+  ctx.beginPath();ctx.ellipse(x,y+3-bob,15,6,0,0,6.29);ctx.fill();
+  ctx.fillRect(x+(p.dir>=0?8:-14),y+4-bob,6,12);
+  // 얼굴
+  ctx.fillStyle='#26221a';
+  ctx.beginPath();ctx.arc(x-5,y-7-bob,2,0,6.29);ctx.arc(x+5,y-7-bob,2,0,6.29);ctx.fill();
+  ctx.strokeStyle='#26221a';ctx.lineWidth=1.6;ctx.beginPath();
+  ctx.arc(x,y-4-bob,4,.15*Math.PI,.85*Math.PI);ctx.stroke();
+  // 볼터치
+  ctx.fillStyle='rgba(244,114,182,.55)';
+  ctx.beginPath();ctx.arc(x-9,y-3-bob,3,0,6.29);ctx.arc(x+9,y-3-bob,3,0,6.29);ctx.fill();
+  if(p.me){ctx.strokeStyle='#6d28d9';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.ellipse(x,y+16,18,6.5,0,0,6.29);ctx.stroke();}
+  // 닉네임
+  ctx.font='700 12px system-ui,sans-serif';ctx.textAlign='center';
+  var label=p.name||'';
+  var tw=ctx.measureText(label).width+12;
+  ctx.fillStyle='rgba(10,20,28,.62)';
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(x-tw/2,y-42-bob,tw,18,9);else ctx.rect(x-tw/2,y-42-bob,tw,18);
+  ctx.fill();
+  ctx.fillStyle=p.me?'#fde68a':'#ffffff';ctx.fillText(label,x,y-29-bob);
+  // 말풍선
+  if(p.chat&&now<p.chatT){
+    ctx.font='600 12px system-ui,sans-serif';
+    var cw=ctx.measureText(p.chat).width+16;
+    ctx.fillStyle='rgba(255,255,255,.94)';ctx.strokeStyle='rgba(38,34,26,.2)';
+    ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(x-cw/2,y-72-bob,cw,22,10);else ctx.rect(x-cw/2,y-72-bob,cw,22);
+    ctx.fill();ctx.stroke();
+    ctx.fillStyle='#26221a';ctx.fillText(p.chat,x,y-57-bob);
+  }
+}
+
+var camX=me.x-W/2,camY=me.y-H/2,last=performance.now(),chatTimer=0;
+function frame(now){
+  requestAnimationFrame(frame);
+  var dt=Math.min(.05,(now-last)/1000);last=now;
+  // 내 이동
+  var ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyVec.x;
+  var iy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joyVec.y;
+  var len=Math.hypot(ix,iy);if(len>1){ix/=len;iy/=len;}
+  var speed=keys.shift?330:205;
+  me.vx=ix*speed;me.vy=iy*speed;
+  me.x=clamp(me.x+me.vx*dt,40,WORLD.w-40);
+  me.y=clamp(me.y+me.vy*dt,40,WORLD.h-40);
+  if(ix)me.dir=ix>0?1:-1;
+  me.moving=len>.1;me.phase=0;
+  // 봇 이동
+  bots.forEach(function(b){
+    b.t-=dt;
+    var dx=b.tx-b.x,dy=b.ty-b.y,d=Math.hypot(dx,dy);
+    if(d<24||b.t<=0){
+      var plazaBias=Math.random()<.45;
+      b.tx=plazaBias?WORLD.w/2+(Math.random()-.5)*1300:120+Math.random()*(WORLD.w-240);
+      b.ty=plazaBias?WORLD.h/2+(Math.random()-.5)*1300:120+Math.random()*(WORLD.h-240);
+      b.t=4+Math.random()*7;
+    }else{
+      b.x+=dx/d*b.speed*dt;b.y+=dy/d*b.speed*dt;b.dir=dx>=0?1:-1;b.moving=true;
+    }
+    if(d<24)b.moving=false;
+  });
+  // 봇 말풍선
+  chatTimer-=dt;
+  if(chatTimer<=0){chatTimer=1.6+Math.random()*2.4;
+    var near=bots.filter(function(b){return Math.hypot(b.x-me.x,b.y-me.y)<620;});
+    if(near.length){var b=near[Math.floor(Math.random()*near.length)];
+      b.chat=CHATS[Math.floor(Math.random()*CHATS.length)];b.chatT=now+2600;}
+  }
+  // 원격 플레이어 보간
+  Object.keys(remotes).forEach(function(id){var r=remotes[id];
+    r.x+=(r.tx-r.x)*Math.min(1,dt*10);r.y+=(r.ty-r.y)*Math.min(1,dt*10);
+    r.moving=Math.hypot(r.tx-r.x,r.ty-r.y)>3;});
+  // 내 위치 전송 (10Hz)
+  if(wsOpen&&now-lastSend>100){lastSend=now;
+    ws.send(JSON.stringify({type:'move',x:Math.round(me.x),y:Math.round(me.y),dir:me.dir}));}
+  // 카메라
+  camX+=(clamp(me.x-W/2,0,Math.max(0,WORLD.w-W))-camX)*Math.min(1,dt*6);
+  camY+=(clamp(me.y-H/2,0,Math.max(0,WORLD.h-H))-camY)*Math.min(1,dt*6);
+  if(WORLD.w<W)camX=(WORLD.w-W)/2;if(WORLD.h<H)camY=(WORLD.h-H)/2;
+
+  // ---- 그리기 ----
+  var dark=document.documentElement.dataset.theme==='dark';
+  ctx.fillStyle=dark?'#1d3a2a':'#9fd08a';ctx.fillRect(0,0,W,H);
+  // 잔디 격자
+  ctx.strokeStyle=dark?'rgba(255,255,255,.05)':'rgba(255,255,255,.16)';ctx.lineWidth=1;
+  var gx0=Math.floor(camX/120)*120,gy0=Math.floor(camY/120)*120;
+  ctx.beginPath();
+  for(var x=gx0;x<camX+W+120;x+=120){ctx.moveTo(x-camX,0);ctx.lineTo(x-camX,H);}
+  for(var y=gy0;y<camY+H+120;y+=120){ctx.moveTo(0,y-camY);ctx.lineTo(W,y-camY);}
+  ctx.stroke();
+  // 십자 대로
+  ctx.fillStyle=dark?'#3a4250':'#e8dcc0';
+  ctx.fillRect(0,WORLD.h/2-90-camY,W,180);
+  ctx.fillRect(WORLD.w/2-90-camX,0,180,H);
+  ctx.strokeStyle=dark?'rgba(255,255,255,.25)':'rgba(109,40,217,.35)';
+  ctx.setLineDash([18,16]);ctx.lineWidth=3;ctx.beginPath();
+  ctx.moveTo(0,WORLD.h/2-camY);ctx.lineTo(W,WORLD.h/2-camY);
+  ctx.moveTo(WORLD.w/2-camX,0);ctx.lineTo(WORLD.w/2-camX,H);ctx.stroke();ctx.setLineDash([]);
+  // 중앙 광장 + 분수대
+  var px=WORLD.w/2-camX,py=WORLD.h/2-camY;
+  ctx.fillStyle=dark?'#4b5568':'#f3e9d2';
+  ctx.beginPath();ctx.arc(px,py,330,0,6.29);ctx.fill();
+  ctx.strokeStyle=dark?'rgba(255,255,255,.2)':'rgba(109,40,217,.3)';ctx.lineWidth=4;
+  ctx.beginPath();ctx.arc(px,py,330,0,6.29);ctx.stroke();
+  ctx.beginPath();ctx.arc(px,py,210,0,6.29);ctx.stroke();
+  ctx.fillStyle=dark?'#2563eb':'#7dd3fc';
+  ctx.beginPath();ctx.arc(px,py,86,0,6.29);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.75)';
+  for(var i=0;i<14;i++){var a=now/700+i/14*6.29;
+    ctx.beginPath();ctx.arc(px+Math.cos(a)*52,py+Math.sin(a)*52,4+Math.sin(now/200+i)*1.6,0,6.29);ctx.fill();}
+  ctx.fillStyle='#6d28d9';ctx.font='900 30px system-ui,sans-serif';ctx.textAlign='center';
+  ctx.fillText('404',px,py+11);
+  // 꽃·나무·가로등
+  flowers.forEach(function(f){var x=f.x-camX,y=f.y-camY;
+    if(x<-10||y<-10||x>W+10||y>H+10)return;
+    ctx.fillStyle=f.c;ctx.beginPath();ctx.arc(x,y,3,0,6.29);ctx.fill();});
+  trees.forEach(function(t){var x=t.x-camX,y=t.y-camY;
+    if(x<-60||y<-70||x>W+60||y>H+60)return;
+    if(Math.hypot(t.x-WORLD.w/2,t.y-WORLD.h/2)<380)return;
+    ctx.fillStyle='rgba(0,0,0,.15)';ctx.beginPath();ctx.ellipse(x,y+t.r*.8,t.r*.9,6,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#8a5a33';ctx.fillRect(x-4,y,8,t.r*.9);
+    ctx.fillStyle=dark?'#2f6b45':'#4e9a51';
+    ctx.beginPath();ctx.arc(x,y-t.r*.4,t.r,0,6.29);ctx.fill();
+    ctx.fillStyle=dark?'#3a7d54':'#63b365';
+    ctx.beginPath();ctx.arc(x-t.r*.35,y-t.r*.75,t.r*.62,0,6.29);ctx.fill();});
+  lamps.forEach(function(l){var x=l.x-camX,y=l.y-camY;
+    if(x<-30||y<-60||x>W+30||y>H+30)return;
+    ctx.strokeStyle=dark?'#cbd5e1':'#6b7280';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-34);ctx.stroke();
+    ctx.fillStyle=dark?'#fde68a':'#fef3c7';
+    ctx.beginPath();ctx.arc(x,y-40,7,0,6.29);ctx.fill();});
+  // 월드 경계
+  ctx.strokeStyle='rgba(109,40,217,.55)';ctx.lineWidth=5;
+  ctx.strokeRect(-camX,-camY,WORLD.w,WORLD.h);
+  // 사람들 (y 정렬)
+  var people=bots.concat(Object.keys(remotes).map(function(id){return remotes[id];}),[me]);
+  people.sort(function(a,b){return a.y-b.y;});
+  people.forEach(function(p){drawPerson(p,camX,camY,now);});
+  // 미니맵
+  var mm=118,mx=W-mm-16,my=H-mm-16;
+  ctx.fillStyle='rgba(10,20,28,.62)';ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=1;
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(mx,my,mm,mm,12);else ctx.rect(mx,my,mm,mm);
+  ctx.fill();ctx.stroke();
+  ctx.fillStyle='#7dd3fc';ctx.beginPath();
+  ctx.arc(mx+mm/2,my+mm/2,4,0,6.29);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.75)';
+  bots.forEach(function(b){ctx.fillRect(mx+b.x/WORLD.w*mm-1,my+b.y/WORLD.h*mm-1,2,2);});
+  ctx.fillStyle='#f472b6';
+  Object.keys(remotes).forEach(function(id){var r=remotes[id];
+    ctx.beginPath();ctx.arc(mx+r.x/WORLD.w*mm,my+r.y/WORLD.h*mm,3,0,6.29);ctx.fill();});
+  ctx.fillStyle='#fde68a';ctx.strokeStyle='#6d28d9';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(mx+me.x/WORLD.w*mm,my+me.y/WORLD.h*mm,4.5,0,6.29);ctx.fill();ctx.stroke();
+
+  var remoteCount=Object.keys(remotes).length;
+  countEl.textContent='광장 인원 '+(1+bots.length+remoteCount)+'명'+(remoteCount?' (실제 '+remoteCount+'명 접속)':' (봇 포함)');
+  posEl.textContent='좌표 '+Math.round(me.x)+', '+Math.round(me.y);
+}
+requestAnimationFrame(frame);
+setTimeout(function(){msgEl.textContent='봇들이 돌아다니는 중이에요. 서버 붙이면 진짜 사람도 들어와요 ㅎㅋ';},5000);
+})();
+</script>
+<script data-goatcounter="https://inventory404.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
