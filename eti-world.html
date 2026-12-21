@@ -30,7 +30,13 @@ h1{font-size:40px;line-height:1.1;margin:6px 0 6px}
 #statusDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#fbbf24;margin-right:6px;vertical-align:1px}
 #statusDot.on{background:#34d399}
 #nameInput{margin-top:6px;width:150px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:5px 8px;font:inherit;font-size:13px}
-#msg{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:2;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#msg{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);z-index:2;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#chatBar{position:absolute;right:16px;bottom:16px;z-index:3;display:flex;gap:6px;align-items:center;width:min(430px,calc(100% - 160px))}
+#chatBar .quick{flex:0 0 auto;border:1px solid rgba(255,255,255,.35);background:rgba(10,20,28,.72);color:#fff;border-radius:999px;padding:7px 10px;font:inherit;font-size:13px;cursor:pointer}
+#chatInput{flex:1 1 auto;min-width:0;border:1px solid rgba(255,255,255,.35);background:rgba(10,20,28,.72);color:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-size:14px;outline:none}
+#chatInput::placeholder{color:rgba(255,255,255,.65)}
+#chatSend{flex:0 0 auto;border:0;background:#6d28d9;color:#fff;border-radius:999px;padding:9px 16px;font:inherit;font-weight:800;cursor:pointer}
+@media(max-width:680px){#chatBar{width:calc(100% - 32px);right:16px}#chatBar .quick{display:none}}
 #joy{position:absolute;left:26px;bottom:70px;width:112px;height:112px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.22);display:none;z-index:3;touch-action:none}
 #joyKnob{position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.75);transform:translate(-50%,-50%)}
 @media(pointer:coarse){#joy{display:block}}
@@ -69,11 +75,18 @@ footer{margin-top:36px;color:var(--mut);font-size:13px;display:flex;justify-cont
       </div>
     </div>
     <div id="msg" class="card">광장을 돌아다녀보세요. 분수대 쪽에 사람이 많아요 ㅎㅋ</div>
+    <div id="chatBar">
+      <button class="quick" type="button" data-say="ㅎㅇ!">ㅎㅇ!</button>
+      <button class="quick" type="button" data-say="ㅋㅋㅋ">ㅋㅋㅋ</button>
+      <button class="quick" type="button" data-say="👋">👋</button>
+      <input id="chatInput" maxlength="40" placeholder="채팅 입력 후 Enter" aria-label="채팅">
+      <button id="chatSend" type="button">보내기</button>
+    </div>
     <div id="joy"><div id="joyKnob"></div></div>
   </div>
 
   <div class="hint">
-    <span><b>조작</b> WASD·방향키 이동 · Shift 달리기 · 모바일은 왼쪽 아래 조이스틱 · 닉네임은 왼쪽 위에서 변경</span>
+    <span><b>조작</b> WASD·방향키 이동 · Shift 달리기 · 모바일은 왼쪽 아래 조이스틱 · 닉네임은 왼쪽 위에서 변경 · 채팅은 오른쪽 아래 입력창(Enter)</span>
     <a href="game.html">에티 서바이버 404 하러 가기 →</a>
   </div>
 
@@ -111,14 +124,15 @@ var MQTT_TOPIC='inventory404/eti-world-404/presence/v1';
 var stage=document.getElementById('stage'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 var countEl=document.getElementById('count'),statusEl=document.getElementById('status'),
     dotEl=document.getElementById('statusDot'),posEl=document.getElementById('pos'),
-    msgEl=document.getElementById('msg'),nameInput=document.getElementById('nameInput');
+    msgEl=document.getElementById('msg'),nameInput=document.getElementById('nameInput'),
+    chatInput=document.getElementById('chatInput'),chatSend=document.getElementById('chatSend');
 var W=0,H=0,DPR=1;
 function resize(){DPR=Math.min(devicePixelRatio||1,2);W=stage.clientWidth;H=stage.clientHeight;
   cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
 addEventListener('resize',resize);resize();
 
 var WORLD={w:4200,h:4200};
-var me={id:'p'+Math.random().toString(16).slice(2,12),name:'에티',x:WORLD.w/2,y:WORLD.h/2,vx:0,vy:0,dir:1,color:'#ffffff',scarf:'#f472b6',me:true};
+var me={id:'p'+Math.random().toString(16).slice(2,12),name:'에티',x:WORLD.w/2,y:WORLD.h/2,vx:0,vy:0,dir:1,color:'#ffffff',scarf:'#f472b6',me:true,chat:'',chatT:0,chatSeq:0,phase:0};
 nameInput.addEventListener('input',function(){me.name=nameInput.value.trim().slice(0,12)||'에티';sendJoin();});
 
 // ---- 맵 장식 (고정 시드) ----
@@ -147,7 +161,8 @@ var remotes={}; // 서버에서 오는 진짜 플레이어들
 // ---- 입력 ----
 var keys={},joyVec={x:0,y:0};
 addEventListener('keydown',function(e){
-  if(document.activeElement===nameInput)return;
+  if(document.activeElement===nameInput||document.activeElement===chatInput)return;
+  if(e.key==='Enter'){e.preventDefault();chatInput.focus();return;}
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].indexOf(e.key)>=0)e.preventDefault();
   keys[e.key.toLowerCase()]=true;if(e.key==='Shift')keys.shift=true;});
 addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;if(e.key==='Shift')keys.shift=false;});
@@ -168,7 +183,7 @@ var ws=null,wsOpen=false,mqttClient=null,mqttOpen=false,lastSend=0,lastSentX=-99
 function setStatus(text,on){statusEl.textContent=text;dotEl.className=on?'on':'';dotEl.id='statusDot';}
 function presencePayload(){
   return JSON.stringify({id:me.id,name:me.name,x:Math.round(me.x),y:Math.round(me.y),
-    dir:me.dir,color:me.color,scarf:me.scarf});
+    dir:me.dir,color:me.color,scarf:me.scarf,chat:me.chat,chatSeq:me.chatSeq});
 }
 function sendJoin(){
   if(wsOpen)ws.send(JSON.stringify({type:'join',name:me.name,color:me.color,scarf:me.scarf}));
@@ -190,6 +205,10 @@ function upsertRemote(p){
   r.scarf=cleanColor(p.scarf,'#f472b6');
   r.tx=clamp(x,40,WORLD.w-40);r.ty=clamp(y,40,WORLD.h-40);
   r.dir=p.dir<0?-1:1;r.seenAt=performance.now();
+  var seq=Number(p.chatSeq)||0;
+  if(seq!==r.chatSeq){r.chatSeq=seq;
+    var say=String(p.chat||'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,40);
+    if(say){r.chat=say;r.chatT=performance.now()+4200;}}
 }
 function connectWs(){
   try{ws=new WebSocket(WS_URL);}catch(e){setStatus('서버 주소 오류 · 봇 모드',false);return;}
@@ -236,6 +255,30 @@ function connectMqtt(){
 if(BOTS_ONLY)setStatus('봇 모드',false);
 else if(WS_URL)connectWs();
 else connectMqtt();
+
+// ---- 채팅 보내기 (말풍선 + 실시간 전송) ----
+var lastChatAt=0;
+function sayChat(text){
+  var now=performance.now();
+  var say=String(text||'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,40);
+  if(!say||now-lastChatAt<700)return;
+  lastChatAt=now;
+  me.chat=say;me.chatT=now+4200;me.chatSeq++;
+  if(mqttOpen)mqttClient.publish(MQTT_TOPIC,presencePayload(),{qos:0});
+  if(wsOpen)ws.send(JSON.stringify({type:'chat',text:say,chat:say,chatSeq:me.chatSeq}));
+  lastSend=now;lastSentX=me.x;lastSentY=me.y;
+}
+function submitChat(){sayChat(chatInput.value);chatInput.value='';chatInput.blur();}
+chatSend.addEventListener('click',submitChat);
+chatInput.addEventListener('keydown',function(e){
+  if(e.key==='Enter'){e.preventDefault();submitChat();}
+  if(e.key==='Escape'){chatInput.value='';chatInput.blur();}
+  e.stopPropagation();
+});
+chatInput.addEventListener('focus',function(){keys={};});
+document.querySelectorAll('#chatBar .quick').forEach(function(b){
+  b.addEventListener('click',function(){sayChat(b.dataset.say);});
+});
 
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function drawPerson(p,camX,camY,now){
@@ -326,7 +369,7 @@ function frame(now){
   if((wsOpen||mqttOpen)&&now-lastSend>250&&
      (Math.hypot(me.x-lastSentX,me.y-lastSentY)>2||now-lastSend>1000)){
     lastSend=now;lastSentX=me.x;lastSentY=me.y;
-    if(wsOpen)ws.send(JSON.stringify({type:'move',x:Math.round(me.x),y:Math.round(me.y),dir:me.dir}));
+    if(wsOpen)ws.send(JSON.stringify({type:'move',x:Math.round(me.x),y:Math.round(me.y),dir:me.dir,chat:me.chat,chatSeq:me.chatSeq}));
     if(mqttOpen)mqttClient.publish(MQTT_TOPIC,presencePayload(),{qos:0});
   }
   // 3초 넘게 소식 없는 사람은 나간 것으로 정리
